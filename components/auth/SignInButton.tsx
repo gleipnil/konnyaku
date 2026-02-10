@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useSession, signIn, signOut } from 'next-auth/react';
 
 export default function SignInButton() {
@@ -18,9 +19,11 @@ export default function SignInButton() {
       <div className="flex items-center gap-4 bg-white dark:bg-gray-800 rounded-lg shadow-md px-6 py-3">
         <div className="flex items-center gap-3">
           {session.user.image && (
-            <img
+            <Image
               src={session.user.image}
               alt={session.user.name || 'User'}
+              width={40}
+              height={40}
               className="w-10 h-10 rounded-full"
             />
           )}

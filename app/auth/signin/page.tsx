@@ -1,12 +1,25 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
+import Link from 'next/link';
 import { signIn } from 'next-auth/react';
 import { useSearchParams } from 'next/navigation';
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 
-export default function SignInPage() {
+const ERROR_MESSAGES: Record<string, string> = {
+  OAuthSignin: 'OAuth sign in failed.',
+  OAuthCallback: 'OAuth callback failed.',
+  OAuthCreateAccount: 'Could not create account.',
+  EmailCreateAccount: 'Could not create account from email.',
+  Callback: 'Sign in callback failed.',
+  OAuthAccountNotLinked: 'This account is linked to a different sign in method.',
+  EmailSignin: 'Email sign in failed.',
+  CredentialsSignin: 'Invalid credentials. Please try again.',
+  SessionRequired: 'Please sign in to access this page.',
+};
+
+function SignInPageContent() {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get('callbackUrl') || '/';
   const error = searchParams.get('error');
@@ -15,7 +28,6 @@ export default function SignInPage() {
     signIn('google', { callbackUrl });
   };
 
-  // Check if Google OAuth is configured
   const isGoogleConfigured = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED === 'true';
 
   return (
@@ -23,28 +35,13 @@ export default function SignInPage() {
       <Card className="w-full max-w-md">
         <div className="p-8">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-              Konnyaku
-            </h1>
-            <p className="text-gray-600 dark:text-gray-300">
-              サインインして続行
-            </p>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Konnyaku</h1>
+            <p className="text-gray-600 dark:text-gray-300">Sign in to continue.</p>
           </div>
 
           {error && (
             <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-              <p className="text-sm">
-                {error === 'OAuthSignin' && 'OAuth プロバイダーへのサインインに失敗しました'}
-                {error === 'OAuthCallback' && 'OAuth コールバックに失敗しました'}
-                {error === 'OAuthCreateAccount' && 'アカウントの作成に失敗しました'}
-                {error === 'EmailCreateAccount' && 'メールアカウントの作成に失敗しました'}
-                {error === 'Callback' && 'コールバックに失敗しました'}
-                {error === 'OAuthAccountNotLinked' && 'このアカウントは既に別の方法でリンクされています'}
-                {error === 'EmailSignin' && 'メールの送信に失敗しました'}
-                {error === 'CredentialsSignin' && '認証に失敗しました。もう一度お試しください'}
-                {error === 'SessionRequired' && 'このページにアクセスするにはサインインが必要です'}
-                {!['OAuthSignin', 'OAuthCallback', 'OAuthCreateAccount', 'EmailCreateAccount', 'Callback', 'OAuthAccountNotLinked', 'EmailSignin', 'CredentialsSignin', 'SessionRequired'].includes(error) && '認証エラーが発生しました'}
-              </p>
+              <p className="text-sm">{ERROR_MESSAGES[error] || 'Sign in failed.'}</p>
             </div>
           )}
 
@@ -52,15 +49,19 @@ export default function SignInPage() {
             <div className="mb-6 bg-yellow-50 border border-yellow-200 rounded p-4">
               <div className="flex items-start">
                 <svg className="w-5 h-5 text-yellow-600 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  <path
+                    fillRule="evenodd"
+                    d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                    clipRule="evenodd"
+                  />
                 </svg>
                 <div className="text-sm text-yellow-800">
-                  <p className="font-semibold mb-1">Google OAuth が設定されていません</p>
+                  <p className="font-semibold mb-1">Google OAuth is not configured.</p>
                   <p>
-                    ログイン機能とカレンダー連携を使用するには、Google OAuth の設定が必要です。
-                    <a href="/setup" className="underline hover:text-yellow-900 ml-1">
-                      セットアップガイドを見る
-                    </a>
+                    Complete setup before using Google sign in.
+                    <Link href="/setup" className="underline hover:text-yellow-900 ml-1">
+                      Open setup guide
+                    </Link>
                   </p>
                 </div>
               </div>
@@ -91,32 +92,33 @@ export default function SignInPage() {
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
                 />
               </svg>
-              Googleでサインイン
+              Sign in with Google
             </Button>
 
             {!isGoogleConfigured && (
               <div className="text-center">
-                <a
-                  href="/"
-                  className="text-sm text-blue-600 hover:text-blue-700 hover:underline"
-                >
-                  ← トップページに戻る
-                </a>
+                <Link href="/" className="text-sm text-blue-600 hover:text-blue-700 hover:underline">
+                  Back to top page
+                </Link>
               </div>
             )}
           </div>
 
           <div className="mt-8 pt-6 border-t border-gray-200">
             <p className="text-xs text-gray-500 text-center">
-              サインインすることで、
-              <a href="#" className="text-blue-600 hover:underline">利用規約</a>
-              と
-              <a href="#" className="text-blue-600 hover:underline">プライバシーポリシー</a>
-              に同意したことになります。
+              By signing in, you agree to the terms and privacy policy.
             </p>
           </div>
         </div>
       </Card>
     </div>
+  );
+}
+
+export default function SignInPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gray-50 dark:bg-gray-900" />}>
+      <SignInPageContent />
+    </Suspense>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import Button from '@/components/ui/Button';
 
@@ -27,11 +27,7 @@ export default function EventsListPage() {
   const [totalCount, setTotalCount] = useState(0);
   const [deleting, setDeleting] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchEvents();
-  }, [currentPage]);
-
-  async function fetchEvents() {
+  const fetchEvents = useCallback(async () => {
     try {
       setLoading(true);
       const skip = (currentPage - 1) * ITEMS_PER_PAGE;
@@ -51,7 +47,11 @@ export default function EventsListPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [currentPage]);
+
+  useEffect(() => {
+    fetchEvents();
+  }, [fetchEvents]);
 
   async function handleDelete(id: string) {
     if (!confirm('本当にこのイベントを削除しますか?')) {

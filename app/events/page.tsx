@@ -8,6 +8,16 @@ import type { EventListResponse } from '@/types/event';
 import Loading from '@/components/ui/Loading';
 import Button from '@/components/ui/Button';
 import { EventCard, EventSearch, EventFilter } from '@/components/events';
+import {
+  PREFECTURES,
+  AREAS,
+  CATEGORIES,
+  VENUE_TYPES,
+  type Prefecture,
+  type Area,
+  type Category,
+  type VenueType,
+} from '@/lib/utils/constants';
 
 // Pagination Component
 interface PaginationProps {
@@ -141,6 +151,30 @@ const Pagination: React.FC<PaginationProps> = ({
 const EventsContent: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const getEnumParam = <T extends string>(
+    value: string | null,
+    validValues: readonly T[]
+  ): T | undefined => {
+    if (!value) return undefined;
+    return validValues.includes(value as T) ? (value as T) : undefined;
+  };
+
+  const prefecture = getEnumParam<Prefecture>(
+    searchParams.get('prefecture'),
+    Object.keys(PREFECTURES) as Prefecture[]
+  );
+  const area = getEnumParam<Area>(
+    searchParams.get('area'),
+    Object.keys(AREAS) as Area[]
+  );
+  const category = getEnumParam<Category>(
+    searchParams.get('category'),
+    Object.keys(CATEGORIES) as Category[]
+  );
+  const venueType = getEnumParam<VenueType>(
+    searchParams.get('venueType'),
+    Object.keys(VENUE_TYPES) as VenueType[]
+  );
 
   const [events, setEvents] = useState<EventListResponse['events']>([]);
   const [pagination, setPagination] = useState<EventListResponse['pagination']>({
@@ -296,10 +330,10 @@ const EventsContent: React.FC = () => {
         <div className="mb-8 bg-white rounded-lg border border-gray-200 p-6">
           <EventFilter
             initialFilters={{
-              prefecture: searchParams.get('prefecture') || undefined,
-              area: searchParams.get('area') || undefined,
-              category: searchParams.get('category') || undefined,
-              venueType: searchParams.get('venueType') || undefined,
+              prefecture,
+              area,
+              category,
+              venueType,
             }}
             onFilterChange={handleFilterChange}
           />
